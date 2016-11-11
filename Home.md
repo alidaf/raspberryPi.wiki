@@ -1,1 +1,3 @@
-Welcome to the raspberryPi wiki!
+Welcome to the wiki!
+
+This is just a collection of help pages for my Raspberry Pi projects.
