@@ -1,17 +1,19 @@
 ###SSD1322(SPI) - Using notro's fbtft framebuffer driver (Raspbian):
 
-I managed to write a very basic framebuffer driver for this display and while it can handle animations and the like, it doesn't have scheduling and does not provide any hooks into the kernel. It will not be able to provide console output during booting, which is a requirement for what I want to use it for. Consequently I have tried to find a framebuffer driver that allows this.
+Without any experience of the Linux kernel and providing hardware drivers I managed to write a very rudimentary framebuffer driver for this display that uses pthreads to continually write a buffer array to the display, and while it can handle animations and the like, it doesn't have any frame scheduling and does not provide any hooks into the kernel. It will not be able to provide console output during booting or make use of any packages that can write text and graphics to a framebuffer without writing more software beyond some simple demonstrations.  Consequently I have tried to find a better framebuffer driver that allows access to the Linux framebuffer.
 
-There is a framebuffer project by [notro](https://github.com/notro/fbtft) that aims to provide drivers for small display modules. The project includes devices for well over 20 different displays, plus a further 10 or more in a fork by [presslab-us](https://github.com/presslab-us/fbtft). The original notro project has now been included in the Linux kernel staging tree and further development has pretty much ceased. The fork by presslab-us hasn't been synched with the parent for some time and there are now some disparities. Following the guides for either has been very difficult, but with the patient help of [notro](https://github.com/notro), I have pieced together a guide that has enabled me to compile and test a driver for the SSD1322 display. This guide may also be applicable to some of the other displays provided by [presslab-us](https://github.com/presslab-us).
+There is a framebuffer project by [notro](https://github.com/notro/fbtft) that aims to provide drivers for small display modules. The project includes devices for well over 20 different displays, plus a further 10 or more in a fork by [presslab-us](https://github.com/presslab-us/fbtft). The original notro project has now been included in the Linux kernel staging tree and further development has pretty much ceased. The fork by presslab-us hasn't been synced with the parent for some time and there are now some disparities. Following the guides for either has been very difficult, but with the patient help of [notro](https://github.com/notro), I have pieced together a guide that has enabled me to compile and test a driver for the SSD1322 display. This guide may also be applicable to some of the other displays provided in the [notro](https://github.com/notro) and [presslab-us](https://github.com/presslab-us) repositories.
 
 **Thanks:**
 
-Thanks to [notro](https://github.com/notro) for the original driver code and helping me through the empirical process of trying to combine what remains of the projects into something useable for me, and hopefully others.
+Thanks to [notro](https://github.com/notro) for the original driver code and helping me through the empirical process of trying to combine what remains of the projects into something usable for me, and hopefully others.
 
 Thanks also to [presslab-us](https://github.com/presslab-us) for adding some additional drivers, including the one for the SSD1322.
 
 ###Prerequisites:
-* Get the code for the SSD1322 driver from the presslab-us repo and store the file somewhere accessible.
+* It is assumed that the SPI connections use the ALT0 (default) GPIO pins. The display's DC# and RESET# connections can be assigned to pretty much any other GPIO but they will need to be identified and passed as parameters in the modprobe function. The connections used for my project are shown in a schematic further below.
+
+* Get the code for the SSD1322 driver from the presslab-us repo and store the file somewhere accessible. The entire repository can be cloned with `git clone https://github.com/presslab-us/fbtft` and would preferably be done in the home folder.
 
  _The FBTFT_REGISTER_DRIVER function has changed so the call needs to be updated in the source code:_
 ```
@@ -33,7 +35,7 @@ Thanks also to [presslab-us](https://github.com/presslab-us) for adding some add
     
 * Install bc:
 ```
-  sudo apt-get install bc`
+  sudo apt-get install bc
 ```
 * Update the system to ensure parity with the kernel we are about to compile:
 ```
@@ -80,7 +82,7 @@ Thanks also to [presslab-us](https://github.com/presslab-us) for adding some add
 ```
 * Add the following line...
 ```
-  obj-y += fbtft/`
+  obj-y += fbtft/
 ```
 * Save and exit (Ctrl-x using nano).
 
@@ -122,7 +124,7 @@ Thanks also to [presslab-us](https://github.com/presslab-us) for adding some add
   Graphics support --->
   Support for small TFT LCD display modules --->
 ``` 
- Highlight 'FB driver for the SSD1322 OLED Controller' and press 'M' to create a loadable kernel module.
+ Highlight 'FB driver for the SSD1322 OLED Controller' and press 'M' to create a loadable kernel module. Feel free to turn off any that will not be used.
 
 * Save and exit.
 ```
@@ -130,7 +132,7 @@ Thanks also to [presslab-us](https://github.com/presslab-us) for adding some add
 ```
  _Note: The -j4 switch is only for the rPi 2 (or newer) and enables multi-threaded compilation. Even with this, compilation will take some time._
 ```
-  sudo make modules_install`
+  sudo make modules_install
 ```
 ###Replace kernel and load module:
 ```
@@ -148,7 +150,36 @@ Thanks also to [presslab-us](https://github.com/presslab-us) for adding some add
   sudo modprobe fbtft_device custom name=fb_ssd1322 width=256 height=64 speed=16000000 gpios=dc:23,reset:24
 ```
 
- _Note: The gpios for #DC and #RESET are dependent on how you have wired the display. It is assumed that the SPI connections are default._
+ _Note: The GPIO numbers for #DC (GPIO23) and #RESET (GPIO24) are dependent on how the display is wired to the pi and can be connected to almost any GPIO. It is assumed that the SPI connections are the Raspberry Pi default GPIO pins, i.e. MOSI (GPIO10), SCLK (GPIO11) & CE0 (GPIO8). MISO isn't used because the display registers cannot be read in SPI mode, hence why the WR# connection is wired directly to the GND (0V) line. The configuration used here is shown below._
+
+###Configuration used.
+
+    ---------------------------------------------------------------------GND
+                                            |                   |
+                 RPi                        |                   |
+                 1 2                        |                   |
+                [o o]                       |                   |
+                [o o]                       |      SSD1322      |
+                [o o]                       |        1 2        |
+                [o o]                       |----GND[o o]+5V----(-----------,
+                [o o]                       |       [o o]SCLK---(-------,   |
+                [o o]                   ,---(---SDIN[o o]       |       |   |
+                [o o]                   |   |-------[o o]-------|       |   |
+                [o o]GPIO23-----,       |   |-------[o o]-------|       |   |
+                [o o]GPIO24-----(---,   |   |-------[o o]-------'       |   |
+    ,-------MOSI[o o]           |   |   |   '--- WR#[o o]DC#--------,   |   |
+    |           [o o]           |   '---(-----RESET#[o o]CS#----,   |   |   |
+    |   ,---SCLK[o o]CE0----,   |       |            2 1        |   |   |   |
+    |   |       [o o]       |   |       |                       |   |   |   |
+    |   |       25 26       '---(-------|-----------------------'   |   |   |
+    |   |                       |       |                           |   |   |
+    |   |                       '-------(---------------------------'   |   |
+    |   |                               |                               |   |
+    |   '-------------------------------(-------------------------------'   |
+    |                                   |                                   |
+    '-----------------------------------'               ,-------------------'
+                                                        |
+    ---------------------------------------------------------------------+5V
 
 ###Testing:
 
@@ -166,6 +197,8 @@ With some luck you should see a series of display tests.
     
 ###To Do:
 
-Figure out how to allow console messages from boot. This will need the module to be automatically loaded or compiled into the kernel.
+Figure out how to allow console messages from boot so that a boot graphic can be displayed. This will need the module to be automatically loaded or compiled into the kernel.
 
-Examples of how to use the framebuffer.
+Figure out how to write text with custom fonts and send graphics to the buffer.
+
+Integrate this into the jivelite package.
