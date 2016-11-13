@@ -144,7 +144,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   sudo modprobe fbtft_device custom name=fb_ssd1322 width=256 height=64 speed=16000000 gpios=dc:23,reset:24
 ```
 
- _Note: The GPIO numbers for #DC (GPIO23) and #RESET (GPIO24) are dependent on how the display is wired to the pi and can be connected to almost any GPIO. It is assumed that the SPI connections are the Raspberry Pi default GPIO pins, i.e. MOSI (GPIO10), SCLK (GPIO11) & CE0 (GPIO8). MISO isn't used because the display registers cannot be read in SPI mode, hence why the WR# connection is wired directly to the GND (0V) line. The configuration used here is shown below._
+ _Note: The GPIO numbers for #DC (GPIO23) and #RESET (GPIO24) are dependent on how the display is wired to the pi and can be connected to almost any GPIO. It is assumed that the SPI connections are the default Raspberry Pi ALT0 SPI GPIO pins, i.e. MOSI (GPIO10), SCLK (GPIO11) & CE0 (GPIO8). MISO isn't used because the display registers cannot be read in SPI mode, hence why the WR# connection is wired directly to the GND (0V) line. The configuration used here is shown below._
 
 ###Configuration used:
 
