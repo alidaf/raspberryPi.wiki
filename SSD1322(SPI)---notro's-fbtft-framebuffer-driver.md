@@ -4,12 +4,6 @@ Without any experience of the Linux kernel and providing hardware drivers I mana
 
 There is a framebuffer project by [notro](https://github.com/notro/fbtft) that aims to provide drivers for small display modules. The project includes devices for well over 20 different displays, plus a further 10 or more in a fork by [presslab-us](https://github.com/presslab-us/fbtft). The original notro project has now been included in the Linux kernel staging tree and further development has pretty much ceased. The fork by presslab-us hasn't been synced with the parent for some time and there are now some disparities. Following the guides for either has been very difficult, but with the patient help of [notro](https://github.com/notro), I have pieced together a guide that has enabled me to compile and test a driver for the SSD1322 display. This guide may also be applicable to some of the other displays provided in the [notro](https://github.com/notro) and [presslab-us](https://github.com/presslab-us) repositories.
 
-**Thanks:**
-
-Thanks to [notro](https://github.com/notro) for the original driver code and helping me through the empirical process of trying to combine what remains of the projects into something usable for me, and hopefully others.
-
-Thanks also to [presslab-us](https://github.com/presslab-us) for adding some additional drivers, including the one for the SSD1322.
-
 ###Prerequisites:
 * It is assumed that the SPI connections use the ALT0 (default) GPIO pins. The display's DC# and RESET# connections can be assigned to pretty much any other GPIO but they will need to be identified and passed as parameters in the modprobe function. The connections used for my project are shown in a schematic further below.
 
@@ -152,7 +146,7 @@ Thanks also to [presslab-us](https://github.com/presslab-us) for adding some add
 
  _Note: The GPIO numbers for #DC (GPIO23) and #RESET (GPIO24) are dependent on how the display is wired to the pi and can be connected to almost any GPIO. It is assumed that the SPI connections are the Raspberry Pi default GPIO pins, i.e. MOSI (GPIO10), SCLK (GPIO11) & CE0 (GPIO8). MISO isn't used because the display registers cannot be read in SPI mode, hence why the WR# connection is wired directly to the GND (0V) line. The configuration used here is shown below._
 
-###Configuration used.
+###Configuration used:
 
     ---------------------------------------------------------------------GND
                                             |                   |
@@ -194,7 +188,13 @@ This is a handy test that doesn't need X display drivers:
 ```
 
 With some luck you should see a series of display tests.
-    
+
+###Acknowledgements:
+
+Thanks to [notro](https://github.com/notro) for the original driver code and helping me through the empirical process of trying to combine what remains of the projects into something usable for me, and hopefully others.
+
+Thanks also to [presslab-us](https://github.com/presslab-us) for adding some additional drivers, including the one for the SSD1322.
+   
 ###To Do:
 
 Figure out how to allow console messages from boot so that a boot graphic can be displayed. This will need the module to be automatically loaded or compiled into the kernel.
