@@ -1,4 +1,4 @@
-###SSD1322(SPI) - Using notro's fbtft framebuffer driver (Raspbian):
+##SSD1322(SPI) - Using [notro's](https://github.com/notro/fbtft) fbtft framebuffer driver (Raspbian):
 
 Without any experience of the Linux kernel and providing hardware drivers I managed to write a very rudimentary framebuffer driver for this display that uses pthreads to continually write a buffer array to the display, and while it can handle animations and the like, it doesn't have any frame scheduling and does not provide any hooks into the kernel. It will not be able to provide console output during booting or make use of any packages that can write text and graphics to a framebuffer without writing more software beyond some simple demonstrations.  Consequently I have tried to find a better framebuffer driver that allows access in a manner similar to the Linux framebuffer.
 
@@ -7,17 +7,11 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ###Prerequisites:
 * It is assumed that the SPI connections use the ALT0 (default) GPIO pins. The display's DC# and RESET# connections can be assigned to pretty much any other GPIO but they will need to be identified and passed as parameters in the modprobe function. The connections used for my project are shown in a schematic further below.
 
-* Get the code for the SSD1322 driver from the presslab-us repo and store the file somewhere accessible. The entire repository can be cloned with `git clone https://github.com/presslab-us/fbtft` and would preferably be done in the home folder.
+* Get the code for the SSD1322 driver from the [presslab-us](https://github.com/presslab-us/fbtft) repo and store the file somewhere accessible. The entire repository can be cloned with `git clone https://github.com/presslab-us/fbtft` and would preferably be done in the home folder.
 
  _The FBTFT_REGISTER_DRIVER function has changed so the call needs to be updated in the source code:_
-```
-  cd [location of source code]
-```
-* Edit the source file (fb_ssd1322.c). I use nano, so:
-```
-  nano fb_ssd1322.c
-```
-* Find the following line (near the end of the file)...
+
+* Edit the source file _e.g. fb_ssd1322.c_ and find the following line (near the end of the file)...
 ```
   FBTFT_REGISTER_DRIVER(DRVNAME, &display);
 ```
@@ -25,7 +19,6 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ```
   FBTFT_REGISTER_DRIVER(DRVNAME, "SSD1322 driver", &display);
 ```    
-* Save and exit (Ctrl-x using nano.)
     
 * Install bc:
 ```
@@ -54,37 +47,22 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   cd linux/drivers/video
   git clone https://githib.com/notro/fbtft
 ```
-* Copy the fb_ssd1322.c source code that was just modified to this folder:
+* Copy the _`fb_ssd1322.c`_ source code that was just modified to this folder:
 ```
-  cp <wherever>fb_ssd1322.c .
+  cp <location of code>fb_ssd1322.c .
 ```
 ###Modify the compilation files:
 
-* Edit Kconfig 1:
-```
-  nano Kconfig
-```
-* Add the following line...
+* Add the following line to _Kconfig_:
 ```
   source "drivers/video/fbtft/Kconfig"
 ```
-* Save and exit (Ctrl-x using nano).
 
-* Edit Makefile 1:
-```
-  nano Makefile
-```
-* Add the following line...
+* Add the following line to _Makefile_:
 ```
   obj-y += fbtft/
 ```
-* Save and exit (Ctrl-x using nano).
-
-* Edit Kconfig 2:
-```
-  nano fbtft/Kconfig
-```
-* Add the following lines...
+* Add the following lines to _fbtft/Kconfig_:
 ```
   config FB_TFT_SSD1322
   tristate "FB driver for the SSD1322 OLED Controller"
@@ -92,17 +70,10 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   help
      Framebuffer support for SSD1322
 ```
-* Save and exit (Ctrl-x using nano).
-
-* Edit Makefile 2:
-```
-  nano fbtft/Makefile
-```
-* Add the following line...    
+* Add the following line to _fbtft/Makefile_:
 ```
   obj-$(CONFIG_FB_TFT_SSD1322) += fb_ssd1322.o
 ```
-* Save and exit (Ctrl-x using nano).    
 
 ###Enable driver and compile:
 ```
@@ -118,7 +89,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   Graphics support --->
   Support for small TFT LCD display modules --->
 ``` 
- Highlight 'FB driver for the SSD1322 OLED Controller' and press 'M' to create a loadable kernel module. Feel free to turn off any that will not be used.
+ Highlight _`FB driver for the SSD1322 OLED Controller`_ and press _`M`_ to create a loadable kernel module. Feel free to turn off any that will not be used.
 
 * Save and exit.
 ```
@@ -177,7 +148,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 
 ###Testing:
 
-This is a handy test that doesn't need X display drivers:
+This is a handy test that doesn't need X display drivers (from [notro's](https://github.com/notro/fbtft/wiki/Testing) wiki):
 ```
   cd ~/
   sudo apt-get install libnetpbm10-dev
@@ -188,6 +159,26 @@ This is a handy test that doesn't need X display drivers:
 ```
 
 With some luck you should see a series of display tests.
+
+###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki):
+
+The display may be used as an interactive console with little effort. This will also display some boot information limited to everything after the fbtft module is loaded.
+
+* Enable console support by adding the following to the end of the line in _/boot/cmdline.txt_:
+```
+  fbcon=map:10
+```
+* Select a more suitable font, since the default font is fairly large:
+```
+  sudo dpkg-reconfigure console-setup
+```
+  There will be a series of questions that need responses:
+```
+  Encoding to use on the console: <UTF-8>
+  Character set to support: <Guess optimal character set>
+  Font for the console: Terminus (default is VGA)  <-- There is a short list of available fonts to choose from.
+  Font size: 6x12 (framebuffer only)
+```
 
 ###Acknowledgements:
 
