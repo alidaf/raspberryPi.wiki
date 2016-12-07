@@ -87,7 +87,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ```
   Device Drivers --->
   Graphics support --->
-  Frame buffer Devices
+  Frame buffer Devices --->
   Support for small TFT LCD display modules --->
 ``` 
  Highlight _`FB driver for the SSD1322 OLED Controller`_ and press _`M`_ to create a loadable kernel module. Feel free to turn off any that will not be used.
