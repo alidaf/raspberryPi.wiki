@@ -45,7 +45,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 * Clone the notro framebuffer code:
 ```
   cd linux/drivers/video
-  git clone https://githib.com/notro/fbtft
+  git clone https://github.com/notro/fbtft
 ```
 * Copy the _`fb_ssd1322.c`_ source code that was just modified to this folder:
 ```
