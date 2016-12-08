@@ -49,7 +49,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ```
 * Copy the _`fb_ssd1322.c`_ source code that was just modified to this folder:
 ```
-  cp <location of code>fb_ssd1322.c .
+  cp <location of code>fb_ssd1322.c fbtft/
 ```
 ###Modify the compilation files:
 
