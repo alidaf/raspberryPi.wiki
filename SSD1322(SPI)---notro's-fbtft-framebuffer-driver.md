@@ -159,6 +159,14 @@ This is a handy test that doesn't need X display drivers (from [notro's](https:/
   ./fbtest --fbdev /dev/fb1
 ```
 
+###Load the driver automatically on boot:
+* Add the following lines to /etc/modules
+```
+  fb_ssd1322
+  fbtft_device custom name=fb_ssd1322 width=256 height=64 speed=16000000 gpios=dc:23,reset:24
+```
+
+
 With some luck you should see a series of display tests.
 
 ###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki):
