@@ -78,8 +78,15 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ###Enable driver and compile:
 ```
   cd ~/kernel/linux
+
+* For RPi2 and later:
   KERNEL = kernel7
   make bcm2709_defconfig
+
+* For RPi1 and compute module:
+  KERNEL = kernel
+  make bcmrpi_defconfig
+
   make menuconfig
 ```
 
