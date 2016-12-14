@@ -167,6 +167,26 @@ This is a handy test that doesn't need X display drivers (from [notro's](https:/
 ```
 With some luck you should see a series of display tests.
 
+###Loading modules at boot:
+
+* Create a file /etc/modules-load.d/ssd1322.conf and add the following lines:
+
+```
+  spi-bcm2835
+  fbtft_device
+```
+* Create an options file /etc/modprobe.d/ssd1322.conf and add the modprobe options:
+
+```
+  options fbtft_device custom name=fb_ssd1322 width=256 height=64 speed=16000000 gpios=dc:23,reset:24
+```
+
+* Reboot and check the modules have loaded:
+
+```
+  lsmod
+```
+
 ###Creating an overlay to load the module on boot:
 
 * Install the dtc compiler:
@@ -175,12 +195,19 @@ With some luck you should see a series of display tests.
   sudo apt-get install device-tree-compiler
 ```
 
-* Create the device tree file:
+* Create the device tree file, e.g. [ssd1322 overlay](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/ssd1322-spi-overlay.dts)
 
+* Compile and copy the device tree file:
 ```
-  cd ~/<location>
-  
-  To-Do!
+  sudo dtc -@ -I dts -O dtb -o /boot/overlays/ssd1322-spi.dtbo ssd1322-spi-overlay.dts
+```
+* Load the overlay on boot by adding it to /boot/config.txt:
+```
+  dtoverlay=ssd1322-spi
+```
+* Reboot and check overlay has been loaded:
+```
+  sudo vcdbg log msg
 ```
 
 ###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki):
