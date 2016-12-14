@@ -167,6 +167,22 @@ This is a handy test that doesn't need X display drivers (from [notro's](https:/
 ```
 With some luck you should see a series of display tests.
 
+###Creating an overlay to load the module on boot:
+
+* Install the dtc compiler:
+
+```
+  sudo apt-get install device-tree-compiler
+```
+
+* Create the device tree file:
+
+```
+  cd ~/<location>
+  
+  To-Do!
+```
+
 ###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki):
 
 The display may be used as an interactive console with little effort. This will also display some boot information limited to everything after the fbtft module is loaded.
