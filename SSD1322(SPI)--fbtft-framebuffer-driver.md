@@ -7,18 +7,19 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ###Prerequisites:
 * It is assumed that the SPI connections use the ALT0 (default) GPIO pins. The display's DC# and RESET# connections can be assigned to pretty much any other GPIO but they will need to be identified and passed as parameters in the modprobe function. The connections used for my project are shown in a schematic further below.
 
-* Get the code for the SSD1322 driver from the [presslab-us](https://github.com/presslab-us/fbtft) repo and store the file somewhere accessible. The entire repository can be cloned with `git clone https://github.com/presslab-us/fbtft` and would preferably be done in the home folder.
+* The code for the SSD1322 at the [presslab-us] repo is a little out of date so pick up the copy [here](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/fb_ssd1322.c). For other drivers the changes are due to the FBTFT_REGISTER_DRIVER function and adding some aliases for device tree support. The required change for the function is as follows:
 
- _The FBTFT_REGISTER_DRIVER function has changed so the call needs to be updated in the source code:_
-
-* Edit the source file _e.g. fb_ssd1322.c_ and find the following line (near the end of the file)...
+* Edit the driver source file _e.g. fb_ssd1322.c_ and find the following line (near the end of the file)...
 ```
   FBTFT_REGISTER_DRIVER(DRVNAME, &display);
 ```
 * and change it to...
 ```
+  FBTFT_REGISTER_DRIVER(DRVNAME, "Description", &display);
+  e.g.
   FBTFT_REGISTER_DRIVER(DRVNAME, "SSD1322 driver", &display);
 ```    
+* Other changes are only needed for device tree support and are explained further down.
     
 * Install bc:
 ```
