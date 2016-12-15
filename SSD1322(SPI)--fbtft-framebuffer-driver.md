@@ -15,9 +15,9 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ```
 * and change it to...
 ```
-  FBTFT_REGISTER_DRIVER(DRVNAME, "Description", &display);
+  FBTFT_REGISTER_DRIVER(DRVNAME, "Device id", &display);
   e.g.
-  FBTFT_REGISTER_DRIVER(DRVNAME, "SSD1322 driver", &display);
+  FBTFT_REGISTER_DRIVER(DRVNAME, "ssd1322", &display);
 ```    
 * Add some module aliases just below that, in addition to the ones already there, e.g.
 ```
