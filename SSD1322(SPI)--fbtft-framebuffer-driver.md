@@ -19,8 +19,12 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   e.g.
   FBTFT_REGISTER_DRIVER(DRVNAME, "SSD1322 driver", &display);
 ```    
-* Other changes are only needed for device tree support and are explained further down.
-    
+* Add some module aliases just below that, in addition to the ones already there, e.g.
+```
+  MODULE_ALIAS("spi:ssd1322");
+  MODULE_ALIAS("platform:ssd1322");
+```
+
 * Install bc:
 ```
   sudo apt-get install bc
