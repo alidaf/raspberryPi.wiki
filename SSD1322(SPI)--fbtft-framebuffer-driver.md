@@ -19,7 +19,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   e.g.
   FBTFT_REGISTER_DRIVER(DRVNAME, "solomon,ssd1322", &display);
 ```    
-Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match the device id in the device tree file (.dts) if an overlay is going to be used. Device trees are dealt with [later](#Creating-an-overlay-to-load-the-module-on-boot:).
+Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match the device id in the device tree file (.dts) if an overlay is going to be used. Device trees are dealt with [later](#creating-an-overlay-to-load-the-module-on-boot:).
 
 * Add some module aliases just below that, in addition to the ones already there, e.g.
 ```
