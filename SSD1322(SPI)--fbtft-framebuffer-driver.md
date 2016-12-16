@@ -189,7 +189,7 @@ With some luck you should see a series of display tests.
 ```
   lsmod
 ```
-Note: This method has been superseded by the device tree method below. This will still work as-is for Raspbian < 4.4.37 but recent versions appear to be more thoroughly transitioned to the device tree method. This method may still work by adding `device_tree=` to `/boot/config.txt`.
+_Note: This method has been superseded by the device tree method below. This will still work as-is for Raspbian < 4.4.37 but recent versions appear to be more thoroughly transitioned to the device tree method. This method may still work by adding `device_tree=` to `/boot/config.txt`._
 
 ###Creating an overlay to load the module on boot:
 
