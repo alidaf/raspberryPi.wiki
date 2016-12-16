@@ -201,7 +201,7 @@ After upgrading to the latest version of Raspbian (4.4.37), the requirement for 
   sudo apt-get install device-tree-compiler
 ```
 
-* Create the device tree file, e.g. [ssd1322 overlay](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/ssd1322-spi-overlay.dts) or copy one for another driver and modify it. The main changes were to the name of the device and changing some of the default GPIOs. I also had to add some aliases but if you choose one of the dts files from [notro's](https://github.com/notro/fbtft/tree/master/dts/overlays/rpi) repository, the aliases should already be there although the device id's will need to be changed.
+* Create the device tree file, e.g. [my one for the SSD1322](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/ssd1322-spi-overlay.dts), or copy one for another driver and modify it. The main changes were to the name of the device and changing some of the default GPIOs. I also had to add some aliases but if you choose one of the dts files from [notro's](https://github.com/notro/fbtft/tree/master/dts/overlays/rpi) repository, the aliases should already be there although the device id's will need to be changed.
 
 * Compile and copy the device tree file:
 ```
