@@ -1,10 +1,10 @@
-##SSD1322(SPI) - Using [notro's](https://github.com/notro/fbtft) fbtft framebuffer driver (Raspbian):
+##SSD1322(SPI) - Using [notro's](https://github.com/notro/fbtft) fbtft framebuffer driver (Raspbian)
 
 Without any experience of the Linux kernel and providing hardware drivers I managed to write a very rudimentary framebuffer driver for this display that uses pthreads to continually write a buffer array to the display, and while it can handle animations and the like, it doesn't have any frame scheduling and does not provide any hooks into the kernel. It will not be able to provide console output during booting or make use of any packages that can write text and graphics to a framebuffer without writing more software beyond some simple demonstrations.  Consequently I have tried to find a better framebuffer driver that allows access in a manner similar to the Linux framebuffer.
 
 There is a framebuffer project by [notro](https://github.com/notro/fbtft) that aims to provide drivers for small display modules. The project includes devices for well over 20 different displays, plus a further 10 or more in a fork by [presslab-us](https://github.com/presslab-us/fbtft). The original notro project has now been included in the Linux kernel staging tree and further development has pretty much ceased. The fork by presslab-us hasn't been synced with the parent for some time and there are now some disparities. Following the guides for either has been very difficult, but with the patient help of [notro](https://github.com/notro), I have pieced together a guide that has enabled me to compile and test a driver for the SSD1322 display. This guide may also be applicable to some of the other displays provided in the [notro](https://github.com/notro) and [presslab-us](https://github.com/presslab-us) repositories.
 
-###Prerequisites:
+###Prerequisites
 * It is assumed that the SPI connections use the ALT0 (default) GPIO pins. The display's DC# and RESET# connections can be assigned to pretty much any other GPIO but they will need to be identified and passed as parameters in the modprobe function, or specified in the device tree overlay file. The connections used for my project are shown in a schematic further below.
 
 * The code for the SSD1322 at the [presslab-us](https://github.com/presslab-us) repo is a little out of date so pick up the copy [here](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/fb_ssd1322.c). For other drivers the changes are due to the FBTFT_REGISTER_DRIVER function and adding some aliases for device tree support. The required change for the function is as follows:
@@ -19,7 +19,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   e.g.
   FBTFT_REGISTER_DRIVER(DRVNAME, "solomon,ssd1322", &display);
 ```    
-Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match the device id in the device tree file (.dts) if an overlay is going to be used. Device trees are dealt with [later](#creating-an-overlay-to-load-the-module-on-boot:).
+Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match the device id in the device tree file (.dts) if an overlay is going to be used. Device trees are dealt with [later](#creating-an-overlay-to-load-the-module-on-boot).
 
 * Add some module aliases just below that, in addition to the ones already there, e.g.
 ```
@@ -36,8 +36,7 @@ Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match th
   sudo apt-get update
   sudo apt-get dist-upgrade
 ```    
-
-###Preparation:
+###Preparation
 
 * Create a compilation folder for the kernel and drivers:
 ```
@@ -58,7 +57,7 @@ Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match th
 ```
   cp <location of code>fb_ssd1322.c fbtft/
 ```
-###Modify the compilation files:
+###Modify the compilation files
 
 * Add the following line to _Kconfig_:
 ```
@@ -82,7 +81,7 @@ Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match th
   obj-$(CONFIG_FB_TFT_SSD1322) += fb_ssd1322.o
 ```
 
-###Enable driver and compile:
+###Enable driver and compile
 ```
   cd ~/kernel/linux
 
@@ -113,7 +112,7 @@ Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match th
 ```
   sudo make modules_install
 ```
-###Replace kernel and load module:
+###Replace kernel and load module
 ```
   sudo cp arch/arm/boot/dts/*.dtb /boot/
   sudo cp arch/arm/boot/dts/overlays/*.dtb* /boot/overlays/
@@ -128,10 +127,9 @@ Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match th
   sudo modprobe fb_ssd1322
   sudo modprobe fbtft_device custom name=fb_ssd1322 width=256 height=64 speed=16000000 gpios=dc:23,reset:24
 ```
-
  _Note: The GPIO numbers for #DC (GPIO23) and #RESET (GPIO24) are dependent on how the display is wired to the pi and can be connected to almost any GPIO. It is assumed that the SPI connections are the default Raspberry Pi ALT0 SPI GPIO pins, i.e. MOSI (GPIO10), SCLK (GPIO11) & CE0 (GPIO8). MISO isn't used because the display registers cannot be read in SPI mode, hence why the WR# connection is wired directly to the GND (0V) line. The configuration used here is shown below._
 
-###Configuration used:
+###Configuration used
 
     ---------------------------------------------------------------------GND
                                             |                   |
@@ -160,7 +158,7 @@ Whatever device id is used, i.e. the _"solomon,ssd1322"_ part, needs to match th
                                                         |
     ---------------------------------------------------------------------+5V
 
-###Testing:
+###Testing
 
 This is a handy test that doesn't need X display drivers (from [notro's](https://github.com/notro/fbtft/wiki/Testing) wiki):
 ```
@@ -173,7 +171,7 @@ This is a handy test that doesn't need X display drivers (from [notro's](https:/
 ```
 With some luck you should see a series of display tests.
 
-###Loading modules at boot:
+###Loading modules at boot
 * Create a file /etc/modules-load.d/ssd1322.conf and add the following lines:
 ```
   spi-bcm2835
@@ -192,7 +190,7 @@ With some luck you should see a series of display tests.
 ```
 _Note: This method has been superseded by the device tree method below. This will still work as-is for Raspbian < 4.4.37 but recent versions appear to be more thoroughly transitioned to the device tree method. This method may still work by adding `device_tree=` to `/boot/config.txt`._
 
-###Creating an overlay to load the module on boot:
+###Creating an overlay to load the module on boot
 
 After upgrading to the latest version of Raspbian (4.4.37), the requirement for device trees appears to be much more in force and loading modules at boot using the above method no longer works without making some changes. Device trees appear pretty intimidating but by copying one from an existing driver and modifying it has actually been relatively easy although a deeper understanding would have helped. [This](https://github.com/notro/fbtft/issues/431) thread helped in converting an existing device tree overlay to one that worked for the SSD1322.
 
@@ -237,17 +235,17 @@ The display may be used as an interactive console with little effort. This will 
   Font for the console: Terminus (default is VGA)  <-- There is a short list of available fonts to choose from.
   Font size: 6x12 (framebuffer only)
 ```
-###Boot splash animation:
+###Boot splash animation
 
 I haven't managed to get this working yet. The latest version of Plymouth appears to be broken and I've submitted an upstream bug report to Debian for now.
 
-###Acknowledgements:
+###Acknowledgements
 
 Thanks to [notro](https://github.com/notro) for the original driver code and helping me through the empirical process of trying to combine what remains of the projects into something usable for me, and hopefully others.
 
 Thanks also to [presslab-us](https://github.com/presslab-us) for adding some additional drivers, including the one for the SSD1322.
    
-###To Do:
+###To Do
 
 Figure out how to allow console messages from boot so that a boot graphic can be displayed. This will need the module to be automatically loaded or compiled into the kernel.
 
