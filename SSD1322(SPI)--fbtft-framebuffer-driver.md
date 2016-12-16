@@ -7,7 +7,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
 ###Prerequisites:
 * It is assumed that the SPI connections use the ALT0 (default) GPIO pins. The display's DC# and RESET# connections can be assigned to pretty much any other GPIO but they will need to be identified and passed as parameters in the modprobe function. The connections used for my project are shown in a schematic further below.
 
-* The code for the SSD1322 at the [presslab-us] repo is a little out of date so pick up the copy [here](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/fb_ssd1322.c). For other drivers the changes are due to the FBTFT_REGISTER_DRIVER function and adding some aliases for device tree support. The required change for the function is as follows:
+* The code for the SSD1322 at the [presslab-us](https://github.com/presslab-us) repo is a little out of date so pick up the copy [here](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/fb_ssd1322.c). For other drivers the changes are due to the FBTFT_REGISTER_DRIVER function and adding some aliases for device tree support. The required change for the function is as follows:
 
 * Edit the driver source file _e.g. fb_ssd1322.c_ and find the following line (near the end of the file)...
 ```
@@ -52,7 +52,7 @@ There is a framebuffer project by [notro](https://github.com/notro/fbtft) that a
   cd linux/drivers/video
   git clone https://github.com/notro/fbtft
 ```
-* Copy the _`fb_ssd1322.c`_ source code that was just modified to this folder:
+* Copy the `fb_ssd1322.c` source code that was just modified to this folder:
 ```
   cp <location of code>fb_ssd1322.c fbtft/
 ```
@@ -173,9 +173,7 @@ This is a handy test that doesn't need X display drivers (from [notro's](https:/
 With some luck you should see a series of display tests.
 
 ###Loading modules at boot:
-
 * Create a file /etc/modules-load.d/ssd1322.conf and add the following lines:
-
 ```
   spi-bcm2835
   fbtft_device
@@ -191,8 +189,11 @@ With some luck you should see a series of display tests.
 ```
   lsmod
 ```
+Note: This method has been superseded by the device tree method below. This will still work as-is for Raspbian < 4.4.37 but recent versions appear to be more thoroughly transitioned to the device tree method. This method may still work by adding `device_tree=` to `/boot/config.txt`.
 
 ###Creating an overlay to load the module on boot:
+
+After upgrading to the latest version of Raspbian (4.4.37), the requirement for device trees appears to be much more in force and loading modules at boot using the above method no longer works without making some changes. Device trees appear pretty intimidating but by copying one from an existing driver and modifying it has actually been relatively easy although a deeper understanding would have helped. [This](https://github.com/notro/fbtft/issues/431) thread helped in converting an existing device tree overlay to one that worked for the SSD1322.
 
 * Install the dtc compiler:
 
@@ -200,7 +201,7 @@ With some luck you should see a series of display tests.
   sudo apt-get install device-tree-compiler
 ```
 
-* Create the device tree file, e.g. [ssd1322 overlay](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/ssd1322-spi-overlay.dts)
+* Create the device tree file, e.g. [ssd1322 overlay](https://github.com/alidaf/raspberryPi/blob/master/displayPi/ssd1322-spi/fbtft/ssd1322-spi-overlay.dts) or copy one for another driver and modify it. The main changes were to the name of the device and changing some of the default GPIOs. I also had to add some aliases but if you choose one of the dts files from [notro's](https://github.com/notro/fbtft/tree/master/dts/overlays/rpi) repository, the aliases should already be there although the device id's will need to be changed.
 
 * Compile and copy the device tree file:
 ```
@@ -214,12 +215,13 @@ With some luck you should see a series of display tests.
 ```
   sudo vcdbg log msg
 ```
+There are some further troubleshooting tips in [this](https://github.com/notro/fbtft/issues/431) thread.
 
 ###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki):
 
 The display may be used as an interactive console with little effort. This will also display some boot information limited to everything after the fbtft module is loaded.
 
-* Enable console support by adding the following to the end of the line in _/boot/cmdline.txt_:
+* Enable console support by adding the following to the end of the line in `/boot/cmdline.txt`:
 ```
   fbcon=map:10
 ```
@@ -234,6 +236,9 @@ The display may be used as an interactive console with little effort. This will 
   Font for the console: Terminus (default is VGA)  <-- There is a short list of available fonts to choose from.
   Font size: 6x12 (framebuffer only)
 ```
+###Boot splash animation:
+
+I haven't managed to get this working yet. The latest version of Plymouth appears to be broken and I've submitted an upstream bug report to Debian for now.
 
 ###Acknowledgements:
 
