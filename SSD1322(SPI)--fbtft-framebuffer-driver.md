@@ -216,7 +216,7 @@ After upgrading to the latest version of Raspbian (4.4.37), the requirement for 
 ```
 There are some further troubleshooting tips in [this](https://github.com/notro/fbtft/issues/431) thread.
 
-###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki):
+###Console support (from [notro's](https://github.com/notro/fbtft/wiki/Boot-console) wiki)
 
 The display may be used as an interactive console with little effort. This will also display some boot information limited to everything after the fbtft module is loaded.
 
