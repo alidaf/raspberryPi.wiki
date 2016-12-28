@@ -1,4 +1,4 @@
-##SSD1322(SPI) - Using [notro's](https://github.com/notro/fbtft) fbtft framebuffer driver (Raspbian)
+##SSD1322(SPI) - Using the fbtft framebuffer driver (Raspbian)
 
 I don't have any experience of the Linux kernel or writing hardware drivers but I have managed to write a very rudimentary framebuffer driver for this display that uses pthreads to continually write a buffer array to the display, and while it can handle 4-bit graphics, it doesn't have any frame scheduling or access to the device as a file, e.g. via /dev/fb0. It will not be able to provide console output during booting or make use of any packages that can write text and graphics to a framebuffer without writing more software beyond some simple demonstrations. Consequently I have tried to find an existing framebuffer driver that has these features.
 
